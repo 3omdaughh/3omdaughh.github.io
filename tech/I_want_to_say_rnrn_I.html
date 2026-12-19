@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>I want to say: \r\n.\r\n I — 3omdaughh</title>
+	<link rel="stylesheet" href="../style.css">
+	<link rel="alternate" type="application/rss+xml" title="3omdaughh's Room" href="feed.xml">
+	<link rel="icon" type="image/png" href="../favicon.png">
+</head>
+<body>
+<div class="layout">
+
+	<aside class="side">
+		<div class="side-inner">
+			<a class="brand" href="../index.html">3omdaughh.log</a>
+			<div class="dashes">--</div>
+			<nav>
+				<a href="../index.html">home</a>
+				<a href="../AboutMe.html">about</a>
+				<a href="index.html" class="active">tech</a>
+				<a href="../BlogChapters/index.html">log</a>
+				<a href="../softwareIuse/index.html">uses</a>
+				<a href="../Contact.html">contact</a>
+			</nav>
+			<div class="side-foot">
+				<a href="feed.xml">RSS</a> /
+				<a href="https://github.com/3omdaughh/3omdaughh.github.io">src</a>
+			</div>
+		</div>
+	</aside>
+
+	<main>
+		<article>
+			<h1>I want to say: \r\n.\r\n I</h1>
+			<p class="date">Sat, Dec 19.2026</p>
+			<div class="post-body">
+<p>An email lands at 9:14 a.m.</p>
+<p><strong>From:</strong> IT Security <code>&lt;admin@bank.example&gt;</code><br>
+<strong>Subject:</strong> Mandatory password reset</p>
+<p>Routine. Boring. The kind of email most people would open without giving it a second thought.<br>
+You're not most people. You open <em>Show Original</em> and start inspecting the headers:</p>
+<pre><code>Authentication-Results: mx.victim.example;
+       spf=pass smtp.mailfrom=admin@bank.example;
+       dmarc=pass header.from=bank.example</code></pre>
+<p>SPF: pass. DMARC: pass. The sending IP belongs to the bank's own mail provider.<br>
+Everything checks out. The message has passed the authentication mechanisms designed to establish whether its sending domain is legitimate.</p>
+<p>Except the bank never sent it.</p>
+<p>No compromised mailbox. No stolen credentials. No forged DNS records. No spectacular infrastructure breach. Just two mail servers, looking at the same sequence of bytes and reaching two entirely different conclusions about where an email ends.<br>
+One sees a perfectly ordinary message. The other sees something else entirely: the end of one message, followed by the beginning of another.</p>
+<p>Neither needs to crash. Neither needs to be broken into. The vulnerability lives in the space between their interpretations.<br>
+This is SMTP smuggling, and it's a particularly interesting specimen of a much broader security problem which is called <strong>parser differentials</strong> and that is our topic today ^_^.</p>
+<p>Here's the uncomfortable part: the authentication checks didn't necessarily fail. They answered the question they were designed to answer. You simply assumed they were answering a much bigger one.</p>
+<p>Sometimes the most interesting vulnerabilities aren't born from systems doing something unexpected.<br>
+They're born from two systems doing exactly what they were built to do, just not agreeing on what they were looking at.</p>
+<p>And this rabbit hole goes considerably further back than email, SMTP, or the web itself. It goes back to 1951, to a question about neurons that had nothing to do with security.</p>
+
+<h2 id="s1">1. Every hop reads it again</h2>
+<p>Now, let's zoom out for a second.<br>
+We're living in a world where software rarely operates in isolation. Modern systems are assembled from dozens, sometimes hundreds, of independently developed components, each responsible for processing, transforming, or interpreting data in its own way.<br>
+A typical web request might travel through a chain of components:</p>
+<pre class="chain"><code>Client → CDN → WAF → Reverse Proxy → Application → Database</code></pre>
+<p>Email takes a similar journey:</p>
+<pre class="chain"><code>Sender MTA → Receiver MTA → Mailbox → Email Client</code></pre>
+<p>And here's where things get interesting.<br>
+Every component has its own way of understanding the data it receives. Somewhere along this chain, bytes get decoded, interpreted, normalized, reconstructed, and passed along to the next component.<br>
+Which raises a rather interesting question:</p>
+<p><strong>Are all parsers interpreting the same input in the same way?</strong></p>
+<p>You probably already know where this is going.<br>
+A security system might inspect a request and decide that it's harmless, while the application sitting behind it interprets that very same input differently. The security check operates on one interpretation; the actual system acts on another.<br>
+And just like that, the gap between two interpretations becomes a security vulnerability.<br>
+That's the fundamental idea behind a <strong>parser differential</strong>: two or more parsers process the same input, or equivalent representations of it, and produce different interpretations. When one interpretation is used for security validation and another for execution, things can get particularly interesting. Not necessarily in a good way.<br>
+But why would two parsers disagree in the first place?<br>
+Are parsers inherently inconsistent? Are they unpredictable? Or is there something fundamentally different about the rules they use to understand input?</p>
+<p>To answer that, we need to take a step back and understand what a parser actually is.</p>
+
+<h2 id="s2">2. Machines that read</h2>
+<h3>What a parser actually does</h3>
+<p>Strip away the jargon and a parser does two jobs.</p>
+<p>The first is <strong>recognition</strong>: looking at a sequence of bytes and deciding <em>is this valid?</em> The second is <strong>interpretation</strong>: deciding <em>what does it mean?</em> Where does the header end? Which part is the body? Is this one message or two?<br>
+Computer scientists have a precise word for the first job. The set of all inputs a parser considers valid is its <strong>language</strong>: a set of strings. "Every valid email address" is a language. So is "every well-formed HTTP request".</p>
+<p>Here is the quiet problem this whole post is about. A specification describes one language. Every implementation of that specification also defines a language, the one its code actually accepts, and nobody guarantees the two are the same. Each implementation's language matches the spec only as closely as its authors managed to make it.</p>
+<p>Two servers can both claim to speak SMTP and still speak slightly different languages.<br>
+So the real question is older than email: <strong>what does it take for a machine to recognize a language at all?</strong></p>
+<h3>1951: a question about neurons</h3>
+<p>In 1943, Warren McCulloch and Walter Pitts published a model of the brain built from idealized neurons: simple units that fire or don't, wired into networks. It was one of the first attempts to describe thought as computation.</p>
+<p>A few years later, Stephen Cole Kleene, a logician working on a RAND Corporation memo in 1951, asked a sharper question about those networks: <strong>which sequences of input can such a network actually recognize?</strong><br>
+His answer, published in 1956 as <em>Representation of Events in Nerve Nets and Finite Automata</em>, was a class he called <strong>regular events</strong>. To describe them he needed a notation: concatenation, alternation, and an operator for "repeat this zero or more times", which we still call the Kleene star: <code>*</code>.</p>
+<p>That notation is what we now call regular expressions.</p>
+<p>Kleene also proved something deeper, now known as <strong>Kleene's theorem</strong>: the languages you can describe with a regular expression are exactly the languages a finite automaton can recognize. The pattern and the machine are two views of the same object.</p>
+<h3>The machine itself</h3>
+<p>A finite automaton is about the simplest machine you can imagine. It has a fixed number of states, reads one symbol at a time, and moves between states according to a table. It has no scratchpad and no memory, except for which state it is currently in. If it finishes in an accepting state, the input belongs to the language.</p>
+<p>Here is one you already met in the opening, without knowing it. RFC 5321 says the body of an email ends with a specific five-byte sequence: carriage return, line feed, a single dot, carriage return, line feed. In other words, <code class="nb">\r\n.\r\n</code>. A machine that watches a byte stream for that sequence looks like this:</p>
+<figure class="dfa">
+<div class="dfa-row" role="img" aria-label="Finite automaton with six states. S0 reads \r to S1, \n to S2, dot to S3, \r to S4, \n to S5. S5 is the accepting state: end of message.">
+<span class="st">S0</span><span class="ed"><b>\r</b></span><span class="st">S1</span><span class="ed"><b>\n</b></span><span class="st">S2</span><span class="ed"><b>.</b></span><span class="st">S3</span><span class="ed"><b>\r</b></span><span class="st">S4</span><span class="ed"><b>\n</b></span><span class="st end">S5</span>
+</div>
+<figcaption>any other byte: fall back and keep scanning. S5 = END</figcaption>
+</figure>
+<p>Six states. That's the entire job of deciding where an email ends.<br>
+Now imagine a second implementation, written by a different team, trying to be helpful. Plenty of software sends bare line feeds instead of <code class="nb">\r\n</code>, so this team decides a lone <code class="nb">\n</code> should also count as a line ending. They add two arrows:</p>
+<figure class="dfa">
+<div class="dfa-row" role="img" aria-label="The same automaton with two extra transitions: S0 reads a bare \n straight to S2, and S3 reads a bare \n straight to S5.">
+<span class="st">S0</span><span class="ed"><b>\r</b></span><span class="st">S1</span><span class="ed"><b>\n</b></span><span class="st">S2</span><span class="ed"><b>.</b></span><span class="st">S3</span><span class="ed"><b>\r</b></span><span class="st">S4</span><span class="ed"><b>\n</b></span><span class="st end">S5</span>
+<span class="arc a1"><b>\n</b></span><span class="arc a2"><b>\n</b></span>
+</div>
+<figcaption>the two extra arrows: a bare <code class="nb">\n</code> skips the <code class="nb">\r</code> states</figcaption>
+</figure>
+<p>Same job. Same RFC on the desk. Two extra arrows, and the machine now accepts <code class="nb">\n.\n</code>, <code class="nb">\n.\r\n</code> and <code class="nb">\r\n.\n</code> as the end of a message too.<br>
+These are two machines that both believe they speak SMTP, and they recognize <strong>different languages</strong>. Keep them in mind. We'll come back to them.</p>
+<h3>From mathematics to grep</h3>
+<p>Kleene's work could have stayed in journals. It didn't. In 1968, Ken Thompson published a method for turning a regular expression into an automaton that a computer could run efficiently, and built it into the QED text editor. When he wrote <code>ed</code> for Unix, regular expressions came along. One <code>ed</code> command, <code class="nb">g/re/p</code> (globally search for a regular expression and print matching lines), was useful enough to become its own program in 1973: <code>grep</code>.<br>
+From there, regular expressions spread everywhere: text editors, search boxes, form validators, log analysis, firewall rules. A mathematician's question about neurons ended up inside almost every piece of software you use.</p>
+<h3>What a finite machine cannot do</h3>
+<p>Finite automata have one fundamental limitation: <strong>they cannot count without limit</strong>.<br>
+Try to build one that checks whether parentheses are balanced: <code class="nb">(())</code>, <code class="nb">((()))</code>, and so on to any depth. Say your machine has 10 states. Feed it 11 opening parentheses. By the pigeonhole principle it must visit some state twice, which means it has lost track of exactly how many it has seen. It cannot know how many closing parentheses to expect. No finite number of states fixes this, because the input can always be one level deeper.<br>
+To recognize richer languages, machines need more memory. In 1956, the same year Kleene's paper appeared, the linguist Noam Chomsky described a hierarchy of grammars that gives us a ladder of power. Each rung adds memory:</p>
+<div class="grid"><table>
+<thead><tr><th scope="col">Rung</th><th scope="col">Language class</th><th scope="col">Machine</th><th scope="col">Memory</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">3</th><td>Regular</td><td>Finite automaton</td><td>Current state only</td><td>SMTP end-of-data, simple tokens</td></tr>
+<tr><th scope="row">2</th><td>Context-free</td><td>Pushdown automaton</td><td>A stack</td><td>JSON, arithmetic expressions</td></tr>
+<tr><th scope="row">1</th><td>Context-sensitive</td><td>Linear-bounded automaton</td><td>Tape the size of the input</td><td>A length field that dictates how many bytes follow</td></tr>
+<tr><th scope="row">0</th><td>Recursively enumerable</td><td>Turing machine</td><td>Unlimited tape</td><td>Inputs that are effectively programs</td></tr>
+</tbody>
+</table></div>
+<p>Every step up the ladder lets a parser understand more complex input. Every step up also makes it harder to reason about what the parser will do, and, as we'll see, harder to prove that two parsers agree.</p>
+<h3>"Context-free or Regular!"</h3>
+<p>There is a research community, LangSec (language-theoretic security, started by Len Sassaman, Meredith L. Patterson, Sergey Bratus and others), that took this ladder and turned it into a security rule. One of the slogans from its manifesto is blunt:</p>
+<blockquote>Context-free or Regular!</blockquote>
+<p>In other words: design your input formats so they live on the bottom two rungs, and refuse to climb any higher. To be precise, the safe target is regular or deterministic context-free; I'll come back to why that word matters.</p>
+<p>Why should a parser care which rung its language sits on? Because the rung decides which questions about the parser you can still answer:</p>
+<div class="grid"><table>
+<thead><tr><th scope="col"></th><th scope="col">Regular</th><th scope="col">Deterministic context-free</th><th scope="col">General context-free</th><th scope="col">Higher rungs</th></tr></thead>
+<tbody>
+<tr><th scope="row">Recognition</th><td>One pass, fixed memory</td><td>One pass, a stack</td><td>Cubic time in general</td><td>Expensive, or never guaranteed to finish</td></tr>
+<tr><th scope="row">Can one input have two meanings?</th><td>No</td><td>No</td><td>Possibly, and you can't always tell</td><td>Often</td></tr>
+<tr><th scope="row">Can you prove two parsers accept the same language?</th><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+</tbody>
+</table></div>
+<p>Every row is a reason to stay low.</p>
+<p><strong>Recognition is cheap and always finishes.</strong> A regular recognizer reads each byte once, holds a fixed amount of state and stops. A deterministic context-free one adds only a stack. No backtracking and no exponential blow-up.</p>
+<p><strong>There is exactly one way to read the input.</strong> A deterministic grammar never offers a choice: at every step, the next byte decides the next move. An ambiguous grammar, where one input has two valid parse trees, is a parser differential living inside a single specification, waiting for two teams to pick different trees. For general context-free grammars, deciding whether a grammar is ambiguous is undecidable. That is why the word "deterministic" matters in the slogan.</p>
+<p><strong>The parser can be generated instead of hand-written.</strong> Regular and context-free grammars have decades of tooling: lexer generators like <code>re2c</code> and Ragel, parser generators like <code>yacc/bison</code> and ANTLR. You write the grammar once and the parser is derived from it mechanically. The less human improvisation sits between the spec and the code, the fewer places for "helpful" extra arrows to sneak in.</p>
+<p><strong>And the most important one: you can prove two parsers agree.</strong> Go back to the two SMTP machines from earlier. Because both are finite automata, you can run them in lockstep: build a combined machine that tracks both states at once and accepts only when exactly one of them accepts. That combined machine is itself a finite automaton, and asking it "is there any input you accept?" takes a fraction of a second. Its answer isn't "probably not". It hands you the exact inputs where the two implementations disagree: <code class="nb">\n.\n</code>, <code class="nb">\n.\r\n</code>, <code class="nb">\r\n.\n</code>.</p>
+<p>Read that again. For regular languages, finding the differential is not a matter of luck or fuzzing. <strong>It is a computation.</strong> The same holds, with far more elaborate machinery, for deterministic context-free languages: Géraud Sénizergues proved their equivalence decidable in 1997, work that later earned him the Gödel Prize. One rung higher, for general context-free grammars, the question becomes undecidable. No algorithm can answer it for every pair of parsers.</p>
+<p>Staying low doesn't make two implementations agree automatically. Our SMTP machines are both regular and still disagree. What it guarantees is that the disagreement is findable, by a machine, before an attacker finds it.</p>
+<p>Real protocols don't always fit on the bottom rungs. A length field followed by exactly that many bytes is already beyond context-free. LangSec's advice there isn't to give up. It is to climb as little as possible, contain the extra power in one small, well-understood place, and never let it leak into the rest of the parser.</p>
+<p>More power lets a parser understand richer input. It also lets the input make the parser do things nobody intended, and makes it impossible to prove that two parsers agree on what they read.</p>
+<p>So what happens when a parser sits at the very top of the ladder?</p>
+
+<h2 id="s3">3. Stop weird machines</h2>
+<h3>The top rung</h3>
+<p>At the top of the ladder sits the most powerful machine we know how to describe: the Turing machine. Alan Turing introduced it in 1936. It has a finite set of rules and an unlimited tape to read and write, and with those it can compute anything that can be computed at all.</p>
+<p>Some input formats live up here on purpose. PostScript, the language that once drove most of the world's printers, is a full programming language: a document is a program, and printing it means running it. PDF can carry JavaScript. Spreadsheets carry formulas, and fonts can carry bytecode.</p>
+<p>At the top of the ladder, input stops being data and starts being a program. That changes what a parser can promise.</p>
+<h3>Yes, no, or wait forever</h3>
+<p>On the lower rungs, a recognizer always finishes. Feed it any input and it eventually says yes, this belongs to the language or no, it doesn't.<br>
+At the top, that guarantee disappears. A recognizer for a Turing-complete language is what computer scientists call a <strong>semi-decider</strong>: if the input is valid, it will eventually say yes. If it isn't, the recognizer might say no, or it might simply run forever.</p>
+<p>You can't fix this with better engineering. Turing proved it in the same 1936 paper: no algorithm can look at an arbitrary program and its input and always correctly predict whether that program will ever stop. This is the <strong>halting problem</strong>, and it isn't a gap in our knowledge. It's a wall.</p>
+<p>In practice, real parsers don't run forever. They give up. They hit a timeout, a recursion limit or a memory cap, and then they do something: reject the input, accept what they have so far, or crash. Each of those choices is a decision the specification never made, and every implementation makes it differently. Remember that. It's a differential waiting to happen.</p>
+<p>It gets worse. In 1951, Henry Gordon Rice proved that the halting problem isn't an isolated curiosity. Any nontrivial question about what a program does, as opposed to how it's written, is just as undecidable. Does this PDF's script ever touch the network? Does this document behave differently on Tuesdays? If you could answer questions like that for every input, you could solve the halting problem, so you can't. This is <strong>Rice's theorem</strong>, and it is why every scanner that inspects active content is, at some level, guessing.</p>
+<h3>The shotgun parser</h3>
+<p>Here's the twist: most real-world exploits don't need a Turing-complete input format. They need something much more common, a parser that mixes checking with doing.<br>
+LangSec calls this a <strong>shotgun parser</strong>. Instead of fully recognizing the input first and only then acting on it, the validation is scattered through the processing code like buckshot. Check a field, act on it. Check another, act on that. Every action runs on input that has only been partially recognized.</p>
+<p>The most famous example is <strong>Heartbleed</strong> (CVE-2014-0160).</p>
+<p>TLS has a heartbeat feature: the client sends a message containing some payload and a field saying how long that payload is, and the server echoes the payload back. In vulnerable versions of OpenSSL, the server trusted that length field. If a client sent one byte of payload but claimed 64 KB, the server copied 64 KB from memory and sent it back. Private keys, session cookies, passwords: whatever happened to sit next to that one byte.<br>
+The code checked that the message was a heartbeat. It never checked that the message was <strong>consistent with itself</strong> before acting on it. And look at what failed: a length field, exactly the kind of extra power the previous section said must be contained in one small, well-understood place.</p>
+<p>Meredith Patterson, one of LangSec's founders, has a blunter way of putting the rule:</p>
+<blockquote>If you haven't recognized it, don't process it.</blockquote>
+<h3>Weird machines</h3>
+<p>So what actually happens when half-recognized input reaches the logic of a program?</p>
+<p>Every program is, in a sense, a state machine its authors designed: these states, these transitions, this behavior. Input that the parser never fully recognized can push the program into states the authors never designed and never imagined. Those unintended states, and the transitions between them, form a machine of their own.<br>
+LangSec researchers named it a <strong>weird machine</strong>, and Thomas Dullien (better known as Halvar Flake) later gave the idea a formal treatment. The insight changes how you see exploitation: an exploit isn't a crash or a lucky accident. <strong>An exploit is a program,</strong> written by the attacker, for a machine the developers built by mistake.<br>
+Return-oriented programming made this concrete: chain together tiny fragments of the victim's own code, each ending in a <code>ret</code> instruction, and you have an instruction set made entirely of someone else's software.</p>
+<p>Then came <strong>FORCEDENTRY</strong>.</p>
+<p>In 2021, Citizen Lab found a zero-click iMessage exploit attributed to NSO Group being used against real targets. Google Project Zero's Ian Beer and Samuel Groß published the analysis. The file pretended to be a GIF but was actually a PDF, containing an image compressed with JBIG2, an old format for scanned black-and-white documents. An integer overflow in the JBIG2 decoder (CVE-2021-30860) gave the attacker a foothold.<br>
+What they did next is the part worth remembering. JBIG2 lets you combine bitmap regions using logical operations: AND, OR, XOR, XNOR. Logical operations are logic gates. With over 70,000 segment commands, the exploit wired those gates into a small computer architecture, complete with registers and a full 64-bit adder and comparator, running <strong>inside the image decoder</strong>. That computer then searched memory and did the arithmetic needed for the rest of the attack.</p>
+<p>Nobody wrote a CPU into that image decoder. The input brought its own.<br>
+That is what a weird machine looks like at full strength. And it took only one parser.</p>
+<p>Now put a second parser next to it.</p>
+
+<h2 id="s4">4. Ambiguity is insecurity</h2>
+<h3>Two parsers, one input</h3>
+<p><a href="#s2">Section 2</a> left us with a promise and a warning. The promise: if two parsers recognize regular or deterministic context-free languages, you can compute whether they agree, and the disagreements fall out as concrete inputs. The warning: above that line, no algorithm can settle the question for every pair of parsers.</p>
+<p>So the obvious question is why real systems don't simply stay below the line, and why parsers that could agree so often don't.<br>
+The answer isn't mathematics. It's history, culture and convenience.</p>
+<h3>"Be liberal in what you accept"</h3>
+<p>In 1981, in the TCP specification (RFC 793), Jon Postel wrote a sentence that shaped decades of networking software:</p>
+<blockquote>Be conservative in what you do, be liberal in what you accept from others.</blockquote>
+<p>It's known as the robustness principle, or simply <strong>Postel's law</strong>, and for the early Internet it was wise. Implementations were young and buggy. Tolerating a malformed packet kept the network running.</p>
+<p>But look at what it asks for. "Be liberal in what you accept" means: <strong>recognize a bigger language than the specification defines</strong>. And every implementation gets to decide for itself how much bigger.</p>
+<p>That's the lenient SMTP machine from <a href="#s2">section 2</a>. Someone, somewhere, sent bare line feeds instead of <code class="nb">\r\n</code>, and a well-meaning developer added two arrows to accept them. That is Postel's law, implemented.</p>
+<p>Forty years of tolerance later, the IETF published RFC 9413, <em>Maintaining Robust Protocols</em> (2023), which reconsiders the principle directly. Its argument: tolerating deviations doesn't make them go away. It turns them into de facto features that every other implementation must now copy, each slightly differently.</p>
+<h3>Specs that don't decide</h3>
+<p>Even strict implementers can only be as precise as the specification they follow, and specifications are written by humans in English.</p>
+<p>RFCs distinguish MUST from SHOULD, and the gap between them is where implementations drift. Some specs are explicit about the gap. The JSON standard, RFC 8259, says object names SHOULD be unique, and then admits:</p>
+<blockquote>When the names within an object are not unique, the behavior of software that receives such an object is unpredictable.</blockquote>
+<p>So what does <code>{"role": "user", "role": "admin"}</code> mean? Some parsers keep the first value, some keep the last, some reject the document. The specification shrugged, so every implementation chose for itself.</p>
+<h3>Every decoding step is another parser</h3>
+<p>Data rarely crosses a system in one form. Along the way it gets decoded and normalized: percent-decoding in URLs, Unicode normalization, base64, header folding, case-folding, path canonicalization.</p>
+<p>Each of those steps is a parser with its own language, and the security check might run before a step or after it.</p>
+<ul>
+<li><code>%2e%2e%2f</code> is <code class="nb">../</code> after one round of URL decoding. <code>%252e%252e%252f</code> is <code class="nb">../</code> after two. A filter that decodes once and an application that decodes twice disagree about whether you're traversing directories.</li>
+<li>Under Unicode NFKC normalization, the full-width <code>ＡＤＭＩＮ</code> becomes plain <code>ADMIN</code>. A check that runs before normalization and a lookup that runs after it are looking at two different usernames.</li>
+</ul>
+<p>The more transformations sit in the pipeline, the more places exist for a check and an action to see different inputs.</p>
+<h3>The arithmetic of composition</h3>
+<p>Recall the chains from earlier:</p>
+<pre class="chain"><code>Client → CDN → WAF → Reverse Proxy → Application → Database</code></pre>
+<p>That's six components, but the risk isn't counted in components. A differential needs only <strong>two</strong> parsers that disagree, one making a security decision and one acting on the input. Six parsers form 15 possible pairs. Ten parsers form 45. Every new layer in the stack (a cache, a service mesh, a logging pipeline) multiplies the number of agreements that must hold, and each component is usually written by a different team, in a different language, against a different reading of the same RFC.</p>
+<p>The LangSec manifesto has a slogan for what this demands:</p>
+<blockquote>Computational equivalence for all protocol endpoints!</blockquote>
+<p>Every component that parses a message must recognize the same language. In a composed world, that is the requirement, and it is almost never met.</p>
+<h3>Two shapes of disagreement</h3>
+<p>Once you start looking, parser differentials fall into two broad shapes.</p>
+<p><strong>Boundary differentials</strong> are disagreements about where a message ends. One parser sees one message, the other sees two, and the second one was never inspected by anyone. Message framing is the most fragile thing a protocol does, because it's the one decision every later decision depends on.</p>
+<p><strong>Meaning differentials</strong> are disagreements about what a message says. Both parsers agree on where it starts and stops, but not on its contents: which host a URL points to, which value a duplicate key holds, which element of a signed document was actually signed, which domain an email address belongs to.</p>
+<p>Both shapes come down to the same thing, one input and two interpretations, with a security decision made on one and an action taken on the other.</p>
+
+<h2 id="end">Back to 9:14 a.m.</h2>
+<p>An email from <code>admin@bank.example</code>. SPF passed. DMARC passed. Nobody at the bank sent it.</p>
+<p>You now have every piece needed to understand how. Two mail servers, each recognizing a slightly different language. One of them liberal in what it accepts, exactly as Postel advised. A message boundary, the most fragile decision a protocol makes, read two different ways on the same connection. A boundary differential.</p>
+<p>What you don't have yet is the email itself: the exact bytes, the two servers, and the moment one message became two.</p>
+<p>That's where Part Two begins ^_^!</p>
+<br><span style="color:#808080"><i>Finished at Sat, Dec 19.2026</i></span>
+			</div>
+		</article>
+
+		<footer class="foot">
+			<a href="index.html">&larr; All posts</a>
+		</footer>
+	</main>
+
+</div>
+</body>
+</html>

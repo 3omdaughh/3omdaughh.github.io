@@ -297,6 +297,8 @@ section:last-of-type { border-bottom: none; }
 	padding: 0 4px;
 	font-size: 0.88em;
 }
+/* byte sequences read as one unit, never split across lines */
+.post-body .nb { white-space: nowrap; }
 .post-body pre {
 	background: var(--bg-alt);
 	border: 1px solid var(--border);
@@ -310,6 +312,96 @@ section:last-of-type { border-bottom: none; }
 /* diagrams: box glyphs span ascent+descent (1.32em), so a taller line
    leaves gaps in every vertical │ run */
 .post-body pre:has(> code.language-text) { line-height: 1.32; }
+
+/* slogans and quotations */
+.post-body blockquote {
+	border-left: 3px solid var(--faint);
+	color: var(--fg);
+	font-style: italic;
+}
+
+/* data tables; the bare table rules above are for the post lists */
+.grid { overflow-x: auto; margin: 1.5em 0; border: 1px solid var(--border); }
+.grid table { font-size: 0.8rem; line-height: 1.55; }
+.grid :is(th, td) {
+	padding: 9px 12px;
+	text-align: left;
+	vertical-align: top;
+	white-space: normal;
+	font-size: inherit;
+	color: var(--fg);
+}
+.grid :is(th, td) + :is(th, td) { border-left: 1px solid var(--border); }
+.grid thead th { background: var(--bg-alt); color: var(--dim); }
+
+/* ---------- automata ---------- */
+/* .dfa-row is state, edge, state, ... on an 11-column grid. An .arc starts
+   and ends at state centres, so it spans whole columns and is inset by half
+   a state on both sides. */
+.dfa {
+	--st: 46px;
+	--line: var(--dim);
+	margin: 1.5em 0;
+	padding: 22px 18px 14px;
+	border: 1px solid var(--border);
+	background: var(--bg-alt);
+}
+.dfa-row {
+	display: grid;
+	grid-template-columns: repeat(5, var(--st) minmax(0, 1fr)) var(--st);
+}
+.dfa b { font-weight: 400; font-size: 0.82rem; line-height: 1; }
+.dfa .st {
+	height: var(--st);
+	display: grid;
+	place-items: center;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	font-size: 0.8rem;
+}
+.dfa .end { border: 4px double var(--mark-bg); color: var(--mark-bg); }
+.dfa .ed { position: relative; text-align: center; }
+.dfa .ed b { position: absolute; inset: 2px 0 auto; }
+.dfa .ed::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 5px;
+	border-top: 1px solid var(--line);
+}
+.dfa .ed::after {
+	content: "";
+	position: absolute;
+	top: calc(50% - 4px);
+	right: 0;
+	border: solid transparent;
+	border-width: 4.5px 0 4.5px 7px;
+	border-left-color: var(--line);
+}
+.dfa .arc {
+	grid-row: 2;
+	position: relative;
+	height: 30px;
+	margin: 7px calc(var(--st) / 2) 0;
+	border: 1px solid var(--accent);
+	border-top: 0;
+	color: var(--accent);
+	text-align: center;
+}
+.dfa .a1 { grid-column: 1 / 6; }
+.dfa .a2 { grid-column: 7 / 12; }
+.dfa .arc b { position: absolute; inset: auto 0 6px; }
+.dfa .arc::after {
+	content: "";
+	position: absolute;
+	top: -6px;
+	right: -5px;
+	border: solid transparent;
+	border-width: 0 4.5px 7px;
+	border-bottom-color: var(--accent);
+}
+.dfa figcaption { margin-top: 14px; font-size: 0.78rem; color: var(--dim); }
 
 /* ---------- contact: pgp key ---------- */
 .key {
@@ -416,6 +508,10 @@ blockquote:is(:lang(ar), :dir(rtl)) {
 	main { max-width: 100%; }
 	.post-body pre { font-size: 0.76rem; padding: 10px 12px; }
 	.tags span { font-size: 0.74rem; }
+	.grid table { min-width: 600px; }
+	.dfa { --st: 32px; padding: 16px 12px 12px; }
+	.dfa .st { font-size: 0.7rem; }
+	.dfa .ed b { top: -5px; }
 
 	/* date column shrinks rather than wrapping mid-date; the title
 	   column takes the remaining width and wraps */
