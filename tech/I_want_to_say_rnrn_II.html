@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>I want to say: \r\n.\r\n II — 3omdaughh</title>
+	<link rel="stylesheet" href="../style.css">
+	<link rel="alternate" type="application/rss+xml" title="3omdaughh's Room" href="feed.xml">
+	<link rel="icon" type="image/png" href="../favicon.png">
+</head>
+<body>
+<div class="layout">
+
+	<aside class="side">
+		<div class="side-inner">
+			<a class="brand" href="../index.html">3omdaughh.log</a>
+			<div class="dashes">--</div>
+			<nav>
+				<a href="../index.html">home</a>
+				<a href="../AboutMe.html">about</a>
+				<a href="index.html" class="active">tech</a>
+				<a href="../BlogChapters/index.html">log</a>
+				<a href="../softwareIuse/index.html">uses</a>
+				<a href="../Contact.html">contact</a>
+			</nav>
+			<div class="side-foot">
+				<a href="feed.xml">RSS</a> /
+				<a href="https://github.com/3omdaughh/3omdaughh.github.io">src</a>
+			</div>
+		</div>
+	</aside>
+
+	<main>
+		<article>
+			<h1>I want to say: \r\n.\r\n II</h1>
+			<p class="date">Fri, Dec 25.2026</p>
+			<div class="post-body">
+<p><a href="I_want_to_say_rnrn_I.html">Part One</a> ended with an email the bank never sent, and a promise to show you how it was built. Here is what the two mail servers saw.</p>
+<div class="split">
+<div class="head">What the sending server saw</div><div class="head">What the receiving server saw</div>
+<div><b>message 1</b><br>Hello, nothing to see here.</div><div><b>message 1</b><br>Hello, nothing to see here.</div>
+<div><code class="nb">\n.\r\n</code></div><div class="cut"><code class="nb">\n.\r\n</code> <span>end of message 1</span></div>
+<div>some more text that looks like SMTP commands</div><div class="new"><b>message 2</b><br>new commands: a new sender, a new recipient, a new body</div>
+<div class="cut"><code class="nb">\r\n.\r\n</code> <span>end of message 1</span></div><div class="cut new"><code class="nb">\r\n.\r\n</code> <span>end of message 2</span></div>
+</div>
+<p>Same connection. Same bytes, in the same order. One server delivered one email, and the other received two.</p>
+
+<h2 id="s5">5. 1 -&gt; 2. Bullshit ~_~!</h2>
+<h3>A protocol that ends with a dot</h3>
+<p>SMTP is a conversation. The client says who the mail is from (<code>MAIL FROM</code>), who it is for (<code>RCPT TO</code>), then says <code>DATA</code> and starts sending the message itself. From that point the server stops reading commands and starts reading content.</p>
+<p>So how does it know when to go back to reading commands? By watching for one line that contains nothing but a dot: <code class="nb">\r\n.\r\n</code>. Everything before that marker is content. Everything after it is a command.</p>
+<p>Those five bytes are the only wall between <em>what a user wrote</em> and <em>what the server obeys</em>.</p>
+<h3>Where the wall cracks</h3>
+<p>Remember the <a href="I_want_to_say_rnrn_I.html#s2">two machines from Part One</a>. The strict one accepts <code class="nb">\r\n.\r\n</code> and nothing else. The lenient one has two extra arrows, so it also accepts a bare <code class="nb">\n</code> as a line ending.</p>
+<p>Now connect them, strict server sending, lenient server receiving, and put <code class="nb">\n.\r\n</code> in the middle of a message.</p>
+<figure class="dfa trace">
+<p>strict: still inside the message</p>
+<div class="dfa-row" role="img" aria-label="Strict machine reading \n, dot, \r, \n: it stays in S0, stays in S0, moves to S1, then S2. The message has not ended.">
+<span class="st">S0</span><span class="ed"><b>\n</b></span><span class="st">S0</span><span class="ed"><b>.</b></span><span class="st">S0</span><span class="ed"><b>\r</b></span><span class="st">S1</span><span class="ed"><b>\n</b></span><span class="st">S2</span>
+</div>
+<p>lenient: end of message</p>
+<div class="dfa-row" role="img" aria-label="Lenient machine reading \n, dot, \r, \n: it moves from S0 to S2, S3, S4, then S5, the accepting state. The message has ended.">
+<span class="st">S0</span><span class="ed hot"><b>\n</b></span><span class="st">S2</span><span class="ed"><b>.</b></span><span class="st">S3</span><span class="ed"><b>\r</b></span><span class="st">S4</span><span class="ed"><b>\n</b></span><span class="st end">S5</span>
+</div>
+<figcaption>the same four bytes through both machines; the first <code class="nb">\n</code> decides everything</figcaption>
+</figure>
+<p>The strict server sees a stray line feed, a dot and a line ending. That isn't the end marker, so it's content. SMTP does have a protection for content that resembles the marker: a line starting with a dot gets an extra dot added in front. But this dot doesn't start a line, because by the strict server's definition no line ended there. The protection never fires, and the bytes are forwarded as they are.</p>
+<p>The lenient server receives them and sees a line ending, a dot and another line ending. End of message. It goes back to reading commands, and the next thing in the stream is text the attacker wrote.</p>
+<p>Notice that the sending server applied its own rules correctly. Its only failure was forwarding something it should never have forwarded: bytes that another parser could read differently.</p>
+<h3>Why the checks passed</h3>
+<p>Here's the part that bothered us at 9:14 a.m.</p>
+<p>The sending server does check who you are. You log in, and it makes sure you only send mail as yourself. But it ran that check on the one message it saw. The second message didn't exist from its point of view, so nobody checked who it claimed to be from.</p>
+<p>Then the receiving server runs its own checks:</p>
+<ul>
+<li><strong>SPF</strong> asks: is this IP address allowed to send mail for this domain? The bank uses the same mail provider as the attacker, so the IP address is on the bank's list. <strong>Pass.</strong></li>
+<li><strong>DKIM</strong> asks: did the domain sign this message? It didn't. Look again at the headers in Part One and you'll see there was no DKIM result at all.</li>
+<li><strong>DMARC</strong> asks: did SPF or DKIM pass, for the same domain shown in the <code>From</code> header? One is enough, and SPF did. <strong>Pass.</strong></li>
+</ul>
+<p>Every check answered its own question correctly. The bank's provider really did send those bytes. It just had no idea that it had sent two messages.</p>
+<h3>This really happened</h3>
+<p>Timo Longin of SEC Consult published this technique in December 2023 under the name <strong>SMTP smuggling</strong>. On the sending side, he found that GMX and Microsoft Exchange Online let such sequences through, and those services carry mail for an enormous number of domains. On the receiving side, Postfix (CVE-2023-51764), Sendmail (CVE-2023-51765) and Exim (CVE-2023-51766) all needed fixes, and Cisco Secure Email was affected in its default configuration.</p>
+<p>GMX and Microsoft fixed their side. Postfix added a setting, <code>smtpd_forbid_bare_newline</code>, which is on by default from version 3.9.</p>
+<p>The truth is this from <a href="https://www.rfc-editor.org/rfc/rfc5321#section-4.1.1.4">RFC 5321</a> published in 2008 fifteen years earlier. how ironic</p>
+<blockquote>The custom of accepting lines ending only in &lt;LF&gt;, as a concession to non-conforming behavior on the part of some UNIX systems, has proven to cause more interoperability problems than it solves, and SMTP server systems MUST NOT do this, even in the name of improved robustness.</blockquote>
+<p>The next sentence names <code class="nb">&lt;LF&gt;.&lt;LF&gt;</code> specifically. This was no gap in the specification. The specification saw it coming, wrote it down and said MUST NOT. Postel's law won anyway lol</p>
+
+<h2 id="s6">6. Same bug, different protocol</h2>
+<p>If this were only about email, you could patch your mail server and move on. So let's change the protocol and keep everything else.</p>
+<h3>Two ways to measure a request</h3>
+<p>Between you and most websites sits a front end: a CDN, a load balancer, a reverse proxy. It receives requests from many users and forwards them to a back end, usually over a small number of connections that stay open and get reused. One user's request goes down the pipe, and the next user's request follows right behind it.</p>
+<p>So the back end has the same problem as our mail server: <strong>where does one message end and the next begin?</strong></p>
+<p>HTTP/1.1 has two approaches:</p>
+<ul>
+<li><code>Content-Length</code> states the size of the body in bytes.</li>
+<li><code>Transfer-Encoding: chunked</code> sends the body in pieces, each with its own size, and a piece of size zero marks the end.</li>
+</ul>
+<p>Now send a request that contains both, and make them disagree.</p>
+<div class="wire">
+<span>bytes on the wire</span><div><i style="flex: 2">headers</i><i style="flex: 4">body</i><i style="flex: 3">leftover</i></div>
+<span>front end measures</span><div><i style="flex: 9">one request</i></div>
+<span>back end measures</span><div><i style="flex: 6">one request</i><i class="hot" style="flex: 3">next one ...</i></div>
+</div>
+<p>The leftover bytes stay in the connection. The back end treats them as the start of the next request, and the next request belongs to somebody else.</p>
+<p>This is <strong>HTTP request smuggling</strong>, also called <strong>HTTP desync</strong>. It is the same boundary differential, and it works for the same reason.</p>
+<h3>What the RFC says about it</h3>
+<p><a href="https://www.rfc-editor.org/rfc/rfc9112#section-6.3">RFC 9112</a> is clear about which header wins: <code>Transfer-Encoding</code> overrides <code>Content-Length</code>. It even names the attack, saying such a message "might indicate an attempt to perform request smuggling" and "ought to be handled as an error".</p>
+<p>But the priority rule only helps if both servers recognize the header in the first place. If one of them accepts a slightly malformed <code>Transfer-Encoding</code> that the other ignores, they are back to measuring with different rulers.</p>
+<p>And there's an old friend in the same document:</p>
+<blockquote>a recipient MAY recognize a single LF as a line terminator</blockquote>
+<p>The leniency that SMTP forbids, HTTP explicitly permits for header lines. Two protocols, the same single byte, opposite decisions.</p>
+<h3>A family of variants</h3>
+<p>The names you'll see in write-ups describe which ruler each side uses. The front end comes first:</p>
+<div class="grid"><table>
+<thead><tr><th scope="col">Name</th><th scope="col">Front end uses</th><th scope="col">Back end uses</th></tr></thead>
+<tbody>
+<tr><th scope="row">CL.TE</th><td>Content-Length</td><td>Transfer-Encoding</td></tr>
+<tr><th scope="row">TE.CL</th><td>Transfer-Encoding</td><td>Content-Length</td></tr>
+<tr><th scope="row">TE.TE</th><td>Transfer-Encoding</td><td>The same, but one side can be tricked into ignoring it</td></tr>
+<tr><th scope="row">CL.0</th><td>Content-Length</td><td>Nothing: it assumes there is no body</td></tr>
+<tr><th scope="row">H2.CL, H2.TE</th><td>HTTP/2 framing</td><td>A header left over after converting to HTTP/1.1</td></tr>
+</tbody>
+</table></div>
+<p>The last row deserves a second look. HTTP/2 carries lengths in its own binary framing, so this ambiguity mostly disappears. Then many front ends translate HTTP/2 back into HTTP/1.1 for the back end, and the ambiguity returns. Every translation is another parser.</p>
+<h3>What it's worth to an attacker</h3>
+<p>Smuggled bytes can bypass access rules that only the front end enforces. They can attach themselves to another user's request and capture what's in it. They can poison a cache, so that one bad response is served to everyone. In the worst case, they shift the whole response queue, and users start receiving each other's responses.</p>
+<p>It's also the reason I wrote <a href="rawhttp_an_HTTP_client_that_sends_exactly_what_you_tell_it.html">rawhttp</a>. Ordinary HTTP clients quietly repair ambiguous requests before sending them, which makes them useless for studying ambiguity lol</p>
+
+<h2 id="s7">7. Finding the disagreement</h2>
+<p>So how do you look for bugs like this? You stop asking "is this parser broken?" and start asking "do these two parsers agree?"</p>
+<h3>Let the machine do it</h3>
+<p>In Part One I claimed that for regular languages, finding a differential is a computation. Here is that computation. The two dictionaries are the two SMTP machines, and the function walks both at once, looking for inputs where exactly one of them says <em>end of message</em>.</p>
+<pre><code class="language-python">from collections import deque
+
+# state -&gt; {byte: next state}; anything missing falls back to 0. State 5 = END.
+strict = {
+    0: {"\r": 1},
+    1: {"\r": 1, "\n": 2},
+    2: {"\r": 1, ".": 3},
+    3: {"\r": 4},
+    4: {"\r": 1, "\n": 5},
+}
+lenient = {s: dict(t) for s, t in strict.items()}
+lenient[0]["\n"] = 2      # the two extra arrows
+lenient[3]["\n"] = 5
+lenient[2]["\n"] = 2      # an empty line is still a line start
+
+def disagreements(a, b, alphabet="\r\n.x"):
+    queue, seen = deque([(0, 0, "")]), {(0, 0)}
+    while queue:
+        p, q, text = queue.popleft()
+        for c in alphabet:
+            np, nq = a[p].get(c, 0), b[q].get(c, 0)
+            if (np == 5) != (nq == 5):
+                yield text + c
+            elif np != 5 and (np, nq) not in seen:
+                seen.add((np, nq))
+                queue.append((np, nq, text + c))
+
+for s in disagreements(strict, lenient):
+    print(repr(s))</code></pre>
+<p>Output:</p>
+<pre><code>'\n.\n'
+'\r\n.\n'
+'\n.\r\n'</code></pre>
+<p>Those are the three sequences from Part One, found without guessing and without sending a single email. Compare the strict machine with itself and it prints nothing.</p>
+<h3>When you don't have the machines</h3>
+<p>Real parsers don't come as neat tables, so you do the same thing by experiment:</p>
+<ol>
+<li><strong>Map the chain.</strong> List every component that reads the input: proxies, filters, decoders, libraries, logs.</li>
+<li><strong>Read the specification for soft spots.</strong> Look for SHOULD, MAY, duplicates, whitespace, encodings, line endings, and anything it doesn't mention.</li>
+<li><strong>Write inputs that sit on those spots.</strong> One oddity at a time, so you know what caused the difference.</li>
+<li><strong>Give the same input to both parsers and compare the results.</strong> You're looking for two different answers, and neither has to be a crash.</li>
+<li><strong>Ask who checks and who acts.</strong> A disagreement becomes a vulnerability when the check happens on one side and the action on the other.</li>
+</ol>
+<p>Do this against software you run yourself, or systems you have written permission to test. Desync testing in particular can break requests for real users who happen to share the connection.</p>
+<h3>The other shape</h3>
+<p>Both of our cases so far were boundary differentials. Part One described a second shape, where the parsers agree on where the message ends but not on what it says, and asked what this means:</p>
+<pre><code>{"role": "user", "role": "admin"}</code></pre>
+<p>In 2017, Apache CouchDB answered that question twice. It used two JSON parsers, one in JavaScript and one in Erlang, and they treated duplicate keys differently. The JavaScript side, which validated the document, used the last value. The Erlang side, which enforced permissions, used the first.</p>
+<p>So a user could submit a document with two <code>roles</code> keys: a harmless one for the validator, and an administrator one for the database, and it became <a href="https://docs.couchdb.org/en/latest/cve/2017-12635.html">CVE-2017-12635</a>. Combined with a second bug, CVE-2017-12636, it led from an ordinary account to running commands on the server.</p>
+<p>One database, two parsers, and a check on one side with the action on the other. The fix was to make the Erlang parser choose the last value too. In other words, they made the two parsers agree.</p>
+
+<h2 id="s8">8. Closing the gap</h2>
+<p>You can't fix a parser differential by looking at one parser. These defenses all work on the space between them.</p>
+<blockquote>Full recognition before processing!</blockquote>
+<p><strong>Reject what's ambiguous.</strong> Two lengths, two roles, a bare line feed where the protocol forbids it: refuse the message. Repairing it means guessing, and the next parser may guess differently.</p>
+<p><strong>Parse once.</strong> Turn the bytes into a structure at the edge and pass the structure along. If the check and the action read the same parsed object, they can't disagree about what it says.</p>
+<p><strong>If you must forward, rewrite.</strong> Don't pass along the original bytes. Generate a clean message from what you understood, so that the next parser sees your interpretation and nothing else.</p>
+<p><strong>Check and act on the same form.</strong> Decode and normalize first, then validate, then use exactly what you validated.</p>
+<p><strong>Remove the translation steps.</strong> Use HTTP/2 all the way to the back end where you can. Where you can't, turning off connection reuse to the back end limits the damage to other users, at a cost in performance.</p>
+<p><strong>Test pairs of components.</strong> You already test each one alone. Add tests that send strange input through both and compare the results, and run them again after every upgrade, because a patch on one side can open a gap that wasn't there before.</p>
+<blockquote>Reduce computing power greed!</blockquote>
+<p><strong>And when you design a format, stay low on the ladder.</strong> Choose the simplest language that does the job. It's the only place where you can prove that two parsers agree.</p>
+
+<h2 id="s9">9. Back to the neurons</h2>
+<p>In 1951 Stephen Kleene asked which sequences a simple machine could recognize. He had no networks to defend and no attackers to worry about.</p>
+<p>His answer turned out to describe the safest thing you can put at the edge of a system: a machine so limited that you can know everything about it. You can list its states, you can predict its behavior, and you can place it next to another one and compute every input on which they differ.</p>
+<p>Everything we added since then made our machines more capable, and made that certainty harder to keep. We added memory, then leniency, then more machines, each reading the bytes again.</p>
+<p>The email at 9:14 a.m. needed no stolen password and no broken cryptography. It needed two servers, one line feed, and a developer who was trying to be helpful.</p>
+<p>Power is the bug. how ironic ~_~</p>
+<br><span style="color:#808080"><i>Finished at Fri, Dec 25.2026</i></span>
+			</div>
+		</article>
+
+		<footer class="foot">
+			<a href="index.html">&larr; All posts</a>
+		</footer>
+	</main>
+
+</div>
+</body>
+</html>

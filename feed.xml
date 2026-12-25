@@ -8,6 +8,13 @@
 <atom:link href="https://3omdaughh.github.io/feed.xml" rel="self" type="application/rss+xml"/>
 <!-- posts -->
 <item>
+<title>I want to say: \r\n.\r\n II</title>
+<link>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_II.html</link>
+<guid>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_II.html</guid>
+<pubDate>Fri, 25 Dec 2026 02:48:01 +0200</pubDate>
+<description>Part two: SMTP smuggling, HTTP desync, a small script that computes where two parsers disagree, and how to close the gap.</description>
+</item>
+<item>
 <title>I want to say: \r\n.\r\n I</title>
 <link>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_I.html</link>
 <guid>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_I.html</guid>

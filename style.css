@@ -81,6 +81,8 @@
 	--accent-2: #5f8fc4;
 	--mark-bg:  #16a88a;
 	--mark-fg:  #0c0c0c;
+	--quote:     #beb598;
+	--quote-bar: #7e7865;
 	--mono: "JetBrains Mono", "Thmanyah Sans", ui-monospace, "Cascadia Code",
 	        Menlo, Monaco, "DejaVu Sans Mono", monospace;
 	--display: "JetBrains Mono", "Thmanyah Serif Display", "Thmanyah Sans",
@@ -315,9 +317,10 @@ section:last-of-type { border-bottom: none; }
 
 /* slogans and quotations */
 .post-body blockquote {
-	border-left: 3px solid var(--faint);
-	color: var(--fg);
+	border-left: 3px solid var(--quote-bar);
+	color: var(--quote);
 	font-style: italic;
+	font-weight: 700;
 }
 
 /* data tables; the bare table rules above are for the post lists */
@@ -402,6 +405,55 @@ section:last-of-type { border-bottom: none; }
 	border-bottom-color: var(--accent);
 }
 .dfa figcaption { margin-top: 14px; font-size: 0.78rem; color: var(--dim); }
+
+/* one input run through a machine, byte by byte */
+.trace .dfa-row { grid-template-columns: repeat(4, var(--st) minmax(0, 1fr)) var(--st); }
+.trace p { margin: 0 0 12px; font-size: 0.8rem; color: var(--dim); }
+.trace .dfa-row + p { margin-top: 22px; }
+.dfa .hot { --line: var(--accent); color: var(--accent); }
+
+/* ---------- two readings of the same bytes ---------- */
+.split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin: 1.5em 0;
+	border: 1px solid var(--border);
+	background: var(--bg-alt);
+	font-size: 0.8rem;
+	line-height: 1.6;
+}
+.split > div { padding: 8px 14px; min-width: 0; }
+.split > :nth-child(even) { border-left: 1px solid var(--border); }
+.split .head { color: var(--dim); border-bottom: 1px solid var(--border); }
+.split .cut { border-bottom: 1px dashed var(--mark-bg); }
+.split .cut:nth-last-child(-n+2) { border-bottom: 0; }
+.split .cut span { color: var(--mark-bg); }
+.split .new { box-shadow: inset 2px 0 var(--accent); }
+.split .new b { color: var(--accent); }
+
+/* ---------- a stream and who measures it ---------- */
+.wire {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 8px 16px;
+	align-items: center;
+	margin: 1.5em 0;
+	padding: 16px 18px;
+	border: 1px solid var(--border);
+	background: var(--bg-alt);
+	font-size: 0.78rem;
+}
+.wire > span { color: var(--dim); }
+.wire > div { display: flex; }
+.wire i {
+	min-width: 0;
+	padding: 3px 4px;
+	border: 1px solid var(--faint);
+	font-style: normal;
+	text-align: center;
+}
+.wire i + i { border-left: 0; }
+.wire .hot { color: var(--accent); border-color: var(--accent); box-shadow: -1px 0 var(--accent); }
 
 /* ---------- contact: pgp key ---------- */
 .key {
@@ -509,9 +561,14 @@ blockquote:is(:lang(ar), :dir(rtl)) {
 	.post-body pre { font-size: 0.76rem; padding: 10px 12px; }
 	.tags span { font-size: 0.74rem; }
 	.grid table { min-width: 600px; }
+	.grid td:last-child { font-size: inherit; }
 	.dfa { --st: 32px; padding: 16px 12px 12px; }
 	.dfa .st { font-size: 0.7rem; }
 	.dfa .ed b { top: -5px; }
+	.split { font-size: 0.72rem; }
+	.split > div { padding: 7px 10px; }
+	.wire { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px; }
+	.wire > div { margin-bottom: 8px; }
 
 	/* date column shrinks rather than wrapping mid-date; the title
 	   column takes the remaining width and wraps */
