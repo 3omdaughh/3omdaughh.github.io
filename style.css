@@ -231,16 +231,6 @@ section:last-of-type { border-bottom: none; }
 .hero { padding-top: 6px; }
 .hero p { margin: 0 0 1.2em; }
 
-/* ---------- index: obsession tags ---------- */
-.tags { display: flex; flex-wrap: wrap; gap: 9px; }
-.tags span {
-	border: 1px solid var(--border);
-	background: var(--bg-alt);
-	color: var(--dim);
-	font-size: 0.78rem;
-	padding: 3px 10px;
-}
-
 /* ---------- index: posts / stack columns ---------- */
 .cols {
 	display: grid;
@@ -559,7 +549,6 @@ blockquote:is(:lang(ar), :dir(rtl)) {
 	/* nothing may set its own width floor on a phone */
 	main { max-width: 100%; }
 	.post-body pre { font-size: 0.76rem; padding: 10px 12px; }
-	.tags span { font-size: 0.74rem; }
 	.grid table { min-width: 600px; }
 	.grid td:last-child { font-size: inherit; }
 	.dfa { --st: 32px; padding: 16px 12px 12px; }
