@@ -491,6 +491,85 @@ section:last-of-type { border-bottom: none; }
 .key-hint { margin: 10px 0 0; font-size: 0.78rem; color: var(--faint); }
 .key-hint code { display: block; color: var(--dim); overflow-wrap: anywhere; }
 
+/* ---------- projects ---------- */
+.prompt::before { content: "> "; color: var(--faint); }
+.projects { border-top: 1px solid var(--border); margin-top: 26px; }
+[hidden] { display: none !important; }
+
+.bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px 24px;
+	margin-bottom: 22px;
+	font-size: 0.82rem;
+	color: var(--dim);
+}
+.filters { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.bar :is(button, select) {
+	font: inherit;
+	color: var(--dim);
+	background: none;
+	border: 1px solid transparent;
+	padding: 4px 9px;
+	cursor: pointer;
+}
+.bar button { text-transform: capitalize; }
+.bar button span { color: var(--faint); }
+.bar button:hover { color: var(--fg); }
+.bar button[aria-pressed="true"] { color: var(--fg); border-color: var(--dim); }
+.bar select { background: var(--bg); border-color: var(--border); color: var(--fg); }
+.bar :focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(440px, 40%)), 1fr));
+	gap: 24px;
+}
+.card {
+	display: grid;
+	grid-template-columns: 120px minmax(0, 1fr);
+	grid-template-rows: 1fr auto;
+	gap: 18px 32px;
+	max-width: none;
+	padding: 22px 20px 14px 24px;
+	border: 1px solid var(--border);
+}
+.card:hover { border-color: var(--faint); }
+.art {
+	width: 100%;
+	align-self: center;
+	fill: none;
+	stroke: var(--dim);
+	stroke-width: 1.4;
+	stroke-dasharray: 7 3;
+}
+.card:hover .art { stroke: var(--accent); }
+.card h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.card h2 a { color: var(--fg); }
+.card h2 a:hover { color: var(--accent); text-decoration: none; }
+.card p { margin: 0 0 12px; font-size: 0.85rem; line-height: 1.6; color: var(--dim); }
+.card .more { margin: 12px 0 0; }
+.ico { width: 0.95em; height: 0.95em; vertical-align: -0.1em; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.tags li { margin: 0; padding: 1px 8px; background: #1c1c1c; color: var(--dim); font-size: 0.75rem; }
+.tags .role { background: none; box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.card-foot {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 2px 16px;
+	font-size: 0.78rem;
+	color: var(--dim);
+}
+.card-foot span { overflow-wrap: anywhere; }
+.card-foot .ico { width: 1.2em; height: 1.2em; margin-right: 6px; vertical-align: -0.25em; }
+.card-foot time { color: var(--faint); }
+.soon { margin: 0; font-size: 0.85rem; }
+.soon::before { content: "> "; color: var(--faint); }
+
 /* ---------- arabic / RTL ---------- */
 /* :lang(ar) matches the element itself and anything under it, so a single
    lang="ar" on a <p>, a <main> or <html> is enough. :dir(rtl) covers an
@@ -562,6 +641,8 @@ blockquote:is(:lang(ar), :dir(rtl)) {
 	.dfa .st { font-size: 0.7rem; }
 	.dfa .ed b { top: -5px; }
 	.split { font-size: 0.72rem; }
+	.card { grid-template-columns: 64px minmax(0, 1fr); gap: 14px 16px; padding: 16px 14px 12px; }
+	.art { align-self: start; }
 	.split > div { padding: 7px 10px; }
 	.wire { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px; }
 	.wire > div { margin-bottom: 8px; }

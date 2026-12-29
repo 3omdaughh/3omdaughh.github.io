@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Projects — 3omdaughh</title>
+	<meta name="description" content="Things 3omda has built: security tools, terminal programs, and the scripts that hold the machine together.">
+	<link rel="stylesheet" href="style.css">
+	<link rel="alternate" type="application/rss+xml" title="3omdaughh's Room" href="feed.xml">
+	<link rel="alternate" type="application/atom+xml" title="3omdaughh's Room" href="atom.xml">
+	<link rel="icon" type="image/png" href="favicon.png">
+</head>
+<body>
+<div class="layout">
+
+	<aside class="side">
+		<div class="side-inner">
+			<a class="brand" href="index.html">3omdaughh.log</a>
+			<div class="dashes">--</div>
+			<nav>
+				<a href="index.html">home</a>
+				<a href="AboutMe.html">about</a>
+				<a href="tech/index.html">tech</a>
+				<a href="BlogChapters/index.html">log</a>
+				<a href="Projects.html" class="active">projects</a>
+				<a href="softwareIuse/index.html">uses</a>
+				<a href="Contact.html">contact</a>
+			</nav>
+			<div class="side-foot">
+				<a href="feed.xml">RSS</a> / <a href="atom.xml">Atom</a><br>
+				<a href="https://github.com/3omdaughh/3omdaughh.github.io">src</a><br>
+				<a href="Contact.html#pgp">PGP Key</a>
+			</div>
+		</div>
+	</aside>
+
+	<main>
+		<!-- icons used by the cards -->
+		<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+			<symbol id="i-out" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M6.5 3H2.5V13.5H13V9.5M9.5 2H14V6.5M14 2 7.5 8.5"/></symbol>
+			<symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol>
+		</svg>
+
+		<div class="page-head">
+			<h1 class="prompt">Projects</h1>
+			<span class="uptime" id="uptime"></span>
+		</div>
+		<p class="muted">
+			A collection of things I've built, from tools to experiments.<br>
+			Open source. Always.
+		</p>
+
+		<section class="projects">
+			<!-- filled in and shown by the script below; without JS the cards just list -->
+			<div class="bar" id="bar" hidden>
+				<div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+				<label>Sort: <select id="sort">
+					<option value="latest">Latest</option>
+					<option value="oldest">Oldest</option>
+					<option value="name">Name</option>
+				</select></label>
+			</div>
+
+			<!-- one <article> per project, newest first. data-cat makes the filters. -->
+			<div class="cards" id="cards">
+				<article class="card" data-cat="security" data-date="2026-09-09">
+					<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 6 100 18V48C100 70 82 86 60 95 38 86 20 70 20 48V18Z"/><path d="M42 46H78V72H42ZM49 46V37A11 11 0 0 1 71 37V46M60 56V63"/></svg>
+					<div class="card-text">
+						<h2><a href="https://github.com/3omdaughh/.dotfiles/tree/main/home/bin/.local/bin">GPG wrappers <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></h2>
+						<p>Short shell scripts around GnuPG: encrypt, sign, verify, back up keys, and edit secrets without the plaintext touching the disk.</p>
+						<ul class="tags"><li>shell</li><li>gnupg</li><li>privacy</li></ul>
+					</div>
+					<div class="card-foot">
+						<span><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg> github.com/3omdaughh/.dotfiles</span>
+						<time datetime="2026-09-09">since 2026-09-09</time>
+					</div>
+				</article>
+
+				<article class="card" data-cat="security" data-date="2026-07-26">
+					<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M42 30 10 50 42 70M78 30 110 50 78 70M70 14 50 86"/></svg>
+					<div class="card-text">
+						<h2><a href="https://github.com/3omdaughh/rawhttp">rawhttp <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></h2>
+						<p>A raw-socket HTTP client in C for request smuggling research. No libcurl, no normalization. Exact bytes, full control.</p>
+						<ul class="tags"><li>c</li><li>networking</li><li>security</li><li>cli</li></ul>
+						<p class="more"><a href="tech/rawhttp_an_HTTP_client_that_sends_exactly_what_you_tell_it.html">read the post</a></p>
+					</div>
+					<div class="card-foot">
+						<span><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg> github.com/3omdaughh/rawhttp</span>
+						<time datetime="2026-07-26">since 2026-07-26</time>
+					</div>
+				</article>
+
+				<article class="card" data-cat="community" data-date="2026-02-15">
+					<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 6 102 28V72L60 94 18 72V28ZM18 28 60 50 102 28M60 50V94"/></svg>
+					<div class="card-text">
+						<h2><a href="https://github.com/OSC-MUST/OSC-MUST">OSC-MUST <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></h2>
+						<p>The Open Source Community at Misr University for Science and Technology. I founded it to spread free software among students, and I help build its website.</p>
+						<ul class="tags"><li class="role">founder</li><li>community</li><li>opensource</li><li>education</li></ul>
+						<p class="more"><a href="https://osc-must.github.io/OSC-MUST/">visit the site</a></p>
+					</div>
+					<div class="card-foot">
+						<span><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg> github.com/OSC-MUST/OSC-MUST</span>
+						<time datetime="2026-02-15">since 2026-02-15</time>
+					</div>
+				</article>
+
+				<article class="card" data-cat="systems" data-date="2025-03-09">
+					<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M46 34V20C46 2 74 2 74 20V34C76 46 90 54 90 74M46 34C44 46 30 54 30 74"/><path d="M48 44C40 56 40 78 50 88H70C80 78 80 56 72 44M54 27 60 32 66 27M54 18V20M66 18V20"/><path d="M30 74 20 88 46 94 50 86ZM90 74 100 88 74 94 70 86Z"/></svg>
+					<div class="card-text">
+						<h2><a href="https://github.com/3omdaughh/.dotfiles">.dotfiles <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></h2>
+						<p>Turns a fresh Arch install into my machine: configs, package lists and scripts, linked into place with GNU Stow.</p>
+						<ul class="tags"><li>linux</li><li>shell</li><li>wayland</li></ul>
+					</div>
+					<div class="card-foot">
+						<span><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg> github.com/3omdaughh/.dotfiles</span>
+						<time datetime="2025-03-09">since 2025-03-09</time>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section>
+			<p class="muted soon">More projects coming soon...</p>
+		</section>
+
+	</main>
+
+</div>
+
+<script>
+/* uptime since the site went live: Sun, Jan 7 2024, 04:41:50 Cairo time */
+(function () {
+	var el = document.getElementById("uptime");
+	if (!el) return;
+	function tick() {
+		var s = Math.floor((Date.now() - Date.parse("2024-01-07T04:41:50+02:00")) / 1000);
+		var d = Math.floor(s / 86400),
+		    h = Math.floor(s % 86400 / 3600),
+		    m = Math.floor(s % 3600 / 60);
+		el.textContent = "uptime: " + d + "d " + h + "h " + m + "m";
+	}
+	tick();
+	setInterval(tick, 60000);
+})();
+
+/* filters and sorting, built from the cards themselves */
+(function () {
+	var box = document.getElementById("cards"),
+	    filters = document.getElementById("filters"),
+	    sort = document.getElementById("sort"),
+	    cards = Array.from(box.children),
+	    counts = { all: cards.length };
+
+	cards.forEach(function (c) {
+		counts[c.dataset.cat] = (counts[c.dataset.cat] || 0) + 1;
+	});
+
+	function show(cat) {
+		cards.forEach(function (c) { c.hidden = cat !== "all" && c.dataset.cat !== cat; });
+		Array.from(filters.children).forEach(function (b) {
+			b.setAttribute("aria-pressed", b.dataset.cat === cat);
+		});
+	}
+
+	Object.keys(counts).forEach(function (cat) {
+		var b = document.createElement("button"), n = document.createElement("span");
+		b.type = "button";
+		b.dataset.cat = cat;
+		b.textContent = cat + " ";
+		n.textContent = "[" + counts[cat] + "]";
+		b.appendChild(n);
+		b.onclick = function () { show(cat); };
+		filters.appendChild(b);
+	});
+
+	function order() {
+		cards.sort(function (a, b) {
+			if (sort.value === "name")
+				return a.querySelector("h2").textContent.trim().localeCompare(b.querySelector("h2").textContent.trim());
+			var d = a.dataset.date < b.dataset.date ? 1 : -1;
+			return sort.value === "oldest" ? -d : d;
+		}).forEach(function (c) { box.appendChild(c); });
+	}
+	sort.onchange = order;
+
+	order();
+	show("all");
+	document.getElementById("bar").hidden = false;
+})();
+</script>
+</body>
+</html>

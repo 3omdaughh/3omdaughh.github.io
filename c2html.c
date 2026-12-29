@@ -33,6 +33,7 @@ static const struct { const char *label, *href; } nav[] = {
 	{ "about",   "../AboutMe.html" },
 	{ "tech",    "../tech/index.html" },
 	{ "log",     "../BlogChapters/index.html" },
+	{ "projects", "../Projects.html" },
 	{ "uses",    "../softwareIuse/index.html" },
 	{ "contact", "../Contact.html" },
 };
