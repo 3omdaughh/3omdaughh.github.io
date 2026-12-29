@@ -113,6 +113,11 @@ a:visited { color: var(--accent-2); }
 
 h1, h2, h3, h4 { font-family: var(--display); line-height: 1.35; margin: 2.2em 0 0.6em; }
 h1 { font-size: 1.25rem; margin-top: 0; }
+/* "> " before every page title; the indent keeps wrapped lines under the text */
+h1 { padding-inline-start: 2ch; text-indent: -2ch; }
+h1::before { content: "> "; color: var(--faint); }
+h1.plain { padding: 0; text-indent: 0; }
+h1.plain::before { content: none; }
 h2 { font-size: 1rem; }
 h3 { font-size: 0.95rem; }
 
@@ -492,7 +497,6 @@ section:last-of-type { border-bottom: none; }
 .key-hint code { display: block; color: var(--dim); overflow-wrap: anywhere; }
 
 /* ---------- projects ---------- */
-.prompt::before { content: "> "; color: var(--faint); }
 .projects { border-top: 1px solid var(--border); margin-top: 26px; }
 [hidden] { display: none !important; }
 
