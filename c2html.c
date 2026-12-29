@@ -8,6 +8,7 @@
 #define MAX_HOME_POSTS 5
 #define HOME_INDEX "index.html"
 #define SITE_FEED "feed.xml"
+#define SITE_ATOM "atom.xml"
 
 static const char *SITE_URL = "https://3omdaughh.github.io";
 
@@ -17,11 +18,12 @@ struct section {
 	const char *dir;         /* posts, index.html and blog.txt live here */
 	const char *home_marker; /* list on the homepage that gets the newest posts */
 	const char *feed;        /* section-only feed (relative to dir), NULL if none */
+	const char *atom;        /* same, in Atom format */
 };
 
 static const struct section sections[] = {
-	{ "tech", "tech",         "<!-- latest-tech -->", "feed.xml" },
-	{ "log",  "BlogChapters", "<!-- latest-log -->",  NULL },
+	{ "tech", "tech",         "<!-- latest-tech -->", "feed.xml", "atom.xml" },
+	{ "log",  "BlogChapters", "<!-- latest-log -->",  NULL, NULL },
 };
 #define NSECTIONS (sizeof(sections) / sizeof(sections[0]))
 
@@ -216,6 +218,62 @@ void update_feed_xml(const char *feed, const struct section *sec,
 		printf("Updated %s with new RSS item.\n", feed);
 }
 
+/* set the feed-level <updated>, the first one in the file */
+static int set_atom_updated(const char *path, const char *date)
+{
+	char *content = slurp(path);
+	if (!content)
+	{
+		printf("Error opening %s\n", path);
+		return 1;
+	}
+
+	char *pos = strstr(content, "<updated>");
+	char *end = pos ? strstr(pos, "</updated>") : NULL;
+	FILE *out = end ? fopen(path, "w") : NULL;
+	if (!out)
+	{
+		printf("Error: couldn't set <updated> in %s\n", path);
+		free(content);
+		return 1;
+	}
+	pos += strlen("<updated>");
+
+	fwrite(content, 1, pos - content, out);
+	fputs(date, out);
+	fputs(end, out);
+	fclose(out);
+	free(content);
+	return 0;
+}
+
+void update_atom_xml(const char *feed, const struct section *sec,
+                     const char *filename, const char *title,
+                     const char *desc, const char *rfc3339_date)
+{
+	char entry[4096];
+	int n = snprintf(entry, sizeof(entry),
+		"\n<entry>\n"
+		"<title>%s</title>\n"
+		"<link href=\"%s/%s/%s\"/>\n"
+		"<id>%s/%s/%s</id>\n"
+		"<published>%s</published>\n"
+		"<updated>%s</updated>\n"
+		"<summary>%s</summary>\n"
+		"</entry>",
+		title, SITE_URL, sec->dir, filename, SITE_URL, sec->dir, filename,
+		rfc3339_date, rfc3339_date, desc);
+	if (n < 0 || (size_t)n >= sizeof(entry))
+	{
+		printf("Error: Atom entry too long, %s not updated\n", feed);
+		return;
+	}
+
+	if (insert_after_marker(feed, "<!-- posts -->", entry) == 0 &&
+	    set_atom_updated(feed, rfc3339_date) == 0)
+		printf("Updated %s with new Atom entry.\n", feed);
+}
+
 static void write_escaped(FILE *out, const char *s, size_t len)
 {
 	for (size_t i = 0; i < len; i++)
@@ -337,10 +395,15 @@ int main(int argc, char **argv)
 	char filename[MAX_FILENAME], path[256];
 	time_t t = time(NULL);
 	struct tm *tm_info = localtime(&t);
-	char date[50], rfc822[64], iso[16];
+	char date[50], rfc822[64], rfc3339[64], iso[16];
 	strftime(date, sizeof(date), "%a, %b %d.%Y", tm_info);
 	strftime(iso, sizeof(iso), "%Y-%m-%d", tm_info);
 	strftime(rfc822, sizeof(rfc822), "%a, %d %b %Y %H:%M:%S %z", tm_info);
+
+	/* strftime gives +0200, Atom wants +02:00 */
+	size_t dlen = strftime(rfc3339, sizeof(rfc3339), "%Y-%m-%dT%H:%M:%S%z", tm_info);
+	memmove(rfc3339 + dlen - 1, rfc3339 + dlen - 2, 3);
+	rfc3339[dlen - 2] = ':';
 
 	printf("Enter %s post title: ", sec->name);
 	if (getline(&title, &title_size, stdin) < 0)
@@ -401,6 +464,7 @@ int main(int argc, char **argv)
 	}
 
 	const char *feed_href = sec->feed ? sec->feed : "../" SITE_FEED;
+	const char *atom_href = sec->atom ? sec->atom : "../" SITE_ATOM;
 
 	fprintf(htmlFile,
 		"<!DOCTYPE html>\n"
@@ -411,6 +475,7 @@ int main(int argc, char **argv)
 		"\t<title>%s — 3omdaughh</title>\n"
 		"\t<link rel=\"stylesheet\" href=\"../style.css\">\n"
 		"\t<link rel=\"alternate\" type=\"application/rss+xml\" title=\"3omdaughh's Room\" href=\"%s\">\n"
+		"\t<link rel=\"alternate\" type=\"application/atom+xml\" title=\"3omdaughh's Room\" href=\"%s\">\n"
 		"\t<link rel=\"icon\" type=\"image/png\" href=\"../favicon.png\">\n"
 		"</head>\n"
 		"<body>\n"
@@ -420,7 +485,7 @@ int main(int argc, char **argv)
 		"\t\t\t<a class=\"brand\" href=\"../index.html\">3omdaughh.log</a>\n"
 		"\t\t\t<div class=\"dashes\">--</div>\n"
 		"\t\t\t<nav>\n",
-		title, feed_href);
+		title, feed_href, atom_href);
 
 	for (size_t i = 0; i < sizeof(nav) / sizeof(nav[0]); i++)
 	{
@@ -435,8 +500,9 @@ int main(int argc, char **argv)
 	fprintf(htmlFile,
 		"\t\t\t</nav>\n"
 		"\t\t\t<div class=\"side-foot\">\n"
-		"\t\t\t\t<a href=\"%s\">RSS</a> /\n"
-		"\t\t\t\t<a href=\"https://github.com/3omdaughh/3omdaughh.github.io\">src</a>\n"
+		"\t\t\t\t<a href=\"%s\">RSS</a> / <a href=\"%s\">Atom</a><br>\n"
+		"\t\t\t\t<a href=\"https://github.com/3omdaughh/3omdaughh.github.io\">src</a><br>\n"
+		"\t\t\t\t<a href=\"../Contact.html#pgp\">PGP Key</a>\n"
 		"\t\t\t</div>\n"
 		"\t\t</div>\n"
 		"\t</aside>\n\n"
@@ -445,7 +511,7 @@ int main(int argc, char **argv)
 		"\t\t\t<h1>%s</h1>\n"
 		"\t\t\t<p class=\"date\">%s</p>\n"
 		"\t\t\t<div class=\"post-body\">\n",
-		feed_href, title, date);
+		feed_href, atom_href, title, date);
 
 	write_body(htmlFile, text);
 
@@ -467,10 +533,16 @@ int main(int argc, char **argv)
 	update_index_html(sec, filename, title, date);
 	update_home_index(sec, filename, title, iso);
 	update_feed_xml(SITE_FEED, sec, filename, title, desc ? desc : title, rfc822);
+	update_atom_xml(SITE_ATOM, sec, filename, title, desc ? desc : title, rfc3339);
 	if (sec->feed)
 	{
 		snprintf(path, sizeof(path), "%s/%s", sec->dir, sec->feed);
 		update_feed_xml(path, sec, filename, title, desc ? desc : title, rfc822);
+	}
+	if (sec->atom)
+	{
+		snprintf(path, sizeof(path), "%s/%s", sec->dir, sec->atom);
+		update_atom_xml(path, sec, filename, title, desc ? desc : title, rfc3339);
 	}
 
 	free(title);

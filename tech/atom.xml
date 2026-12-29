@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+<title>3omdaughh's Room — tech</title>
+<subtitle>Technical writing from 3omda: systems, security, CTFs, and tools.</subtitle>
+<id>https://3omdaughh.github.io/tech/atom.xml</id>
+<link href="https://3omdaughh.github.io/tech/"/>
+<link href="https://3omdaughh.github.io/tech/atom.xml" rel="self" type="application/atom+xml"/>
+<author><name>3omdaughh</name></author>
+<updated>2026-12-25T02:48:01+02:00</updated>
+<!-- posts -->
+<entry>
+<title>I want to say: \r\n.\r\n II</title>
+<link href="https://3omdaughh.github.io/tech/I_want_to_say_rnrn_II.html"/>
+<id>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_II.html</id>
+<published>2026-12-25T02:48:01+02:00</published>
+<updated>2026-12-25T02:48:01+02:00</updated>
+<summary>Part two: SMTP smuggling, HTTP desync, a small script that computes where two parsers disagree, and how to close the gap.</summary>
+</entry>
+<entry>
+<title>I want to say: \r\n.\r\n I</title>
+<link href="https://3omdaughh.github.io/tech/I_want_to_say_rnrn_I.html"/>
+<id>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_I.html</id>
+<published>2026-12-19T06:03:43+02:00</published>
+<updated>2026-12-19T06:03:43+02:00</updated>
+<summary>Two mail servers read the same bytes and disagree about where an email ends. Part one of a series on parser differentials: automata, regex, LangSec and weird machines.</summary>
+</entry>
+<entry>
+<title>rawhttp: an HTTP client that sends exactly what you tell it</title>
+<link href="https://3omdaughh.github.io/tech/rawhttp_an_HTTP_client_that_sends_exactly_what_you_tell_it.html"/>
+<id>https://3omdaughh.github.io/tech/rawhttp_an_HTTP_client_that_sends_exactly_what_you_tell_it.html</id>
+<published>2026-09-22T16:07:35+03:00</published>
+<updated>2026-09-22T16:07:35+03:00</updated>
+<summary>rawhttp: an HTTP client that sends exactly what you tell it</summary>
+</entry>
+</feed>

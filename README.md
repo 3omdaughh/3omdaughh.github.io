@@ -10,7 +10,7 @@ Check out [The blog-announcement](https://3omdaughh.github.io/Blog-Announcement.
 - Easy maintenance using a C program and shell scripts
 - Plain-text writing workflow for blog posts
 - Static webpages for improved security and performance
-- RSS feed
+- RSS and Atom feeds
 - Self-hosted fonts with no ads and no trackers
 
 ## Tech Stack
@@ -19,15 +19,15 @@ Check out [The blog-announcement](https://3omdaughh.github.io/Blog-Announcement.
 - C
 - Shell
 
-No frameworks or blogging services were used, ensuring instant loading times. A C program (`c2html.c`) creates posts, updates the section index and the homepage, and appends an item to the RSS feed(s), while a Shell script automates the uploading process. As a result, the website is fully automated, allowing me to quickly write and publish blogs or update content effortlessly.
+No frameworks or blogging services were used, ensuring instant loading times. A C program (`c2html.c`) creates posts, updates the section index and the homepage, and adds an item to the RSS and Atom feeds, while a Shell script automates the uploading process. As a result, the website is fully automated, allowing me to quickly write and publish blogs or update content effortlessly.
 
 The site is dark-mode only, typeset in a self-hosted JetBrains Mono (no external requests, no trackers), with a few lines of optional inline JS on the homepage for the uptime counter — everything degrades gracefully without it.
 
 ## Sections
-- `tech/` — technical writing (systems, security, CTF writeups). Own feed: `tech/feed.xml`.
+- `tech/` — technical writing (systems, security, CTF writeups). Own feeds: `tech/feed.xml` (RSS), `tech/atom.xml` (Atom).
 - `BlogChapters/` — the personal log. Shown as "log" in the nav.
 
-`feed.xml` at the root carries everything; `tech/feed.xml` is tech only.
+`feed.xml` / `atom.xml` at the root carry everything; the ones in `tech/` are tech only.
 
 ## Writing a post
 1. Build the generator once from the repo root: `gcc -o output c2html.c`

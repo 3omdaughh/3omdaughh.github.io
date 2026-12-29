@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+<title>3omdaughh's Room</title>
+<subtitle>Raw logs from 3omda: tech, security, and whatever's on my mind.</subtitle>
+<id>https://3omdaughh.github.io/atom.xml</id>
+<link href="https://3omdaughh.github.io/"/>
+<link href="https://3omdaughh.github.io/atom.xml" rel="self" type="application/atom+xml"/>
+<author><name>3omdaughh</name></author>
+<updated>2026-12-25T02:48:01+02:00</updated>
+<!-- posts -->
+<entry>
+<title>I want to say: \r\n.\r\n II</title>
+<link href="https://3omdaughh.github.io/tech/I_want_to_say_rnrn_II.html"/>
+<id>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_II.html</id>
+<published>2026-12-25T02:48:01+02:00</published>
+<updated>2026-12-25T02:48:01+02:00</updated>
+<summary>Part two: SMTP smuggling, HTTP desync, a small script that computes where two parsers disagree, and how to close the gap.</summary>
+</entry>
+<entry>
+<title>I want to say: \r\n.\r\n I</title>
+<link href="https://3omdaughh.github.io/tech/I_want_to_say_rnrn_I.html"/>
+<id>https://3omdaughh.github.io/tech/I_want_to_say_rnrn_I.html</id>
+<published>2026-12-19T06:03:43+02:00</published>
+<updated>2026-12-19T06:03:43+02:00</updated>
+<summary>Two mail servers read the same bytes and disagree about where an email ends. Part one of a series on parser differentials: automata, regex, LangSec and weird machines.</summary>
+</entry>
+<entry>
+<title>Nihilist Caesar</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Nihilist_Caesar.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Nihilist_Caesar.html</id>
+<published>2026-09-29T21:31:56+03:00</published>
+<updated>2026-09-29T21:31:56+03:00</updated>
+<summary>Nihilist Caesar</summary>
+</entry>
+<entry>
+<title>rawhttp: an HTTP client that sends exactly what you tell it</title>
+<link href="https://3omdaughh.github.io/tech/rawhttp_an_HTTP_client_that_sends_exactly_what_you_tell_it.html"/>
+<id>https://3omdaughh.github.io/tech/rawhttp_an_HTTP_client_that_sends_exactly_what_you_tell_it.html</id>
+<published>2026-09-22T16:07:35+03:00</published>
+<updated>2026-09-22T16:07:35+03:00</updated>
+<summary>rawhttp: an HTTP client that sends exactly what you tell it</summary>
+</entry>
+<entry>
+<title>How Wanting It Too Much Manufactures the Ending You Dread</title>
+<link href="https://3omdaughh.github.io/BlogChapters/How_Wanting_It_Too_Much_Manufactures_the_Ending_You_Dread.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/How_Wanting_It_Too_Much_Manufactures_the_Ending_You_Dread.html</id>
+<published>2026-08-18T04:28:32+03:00</published>
+<updated>2026-08-18T04:28:32+03:00</updated>
+<summary>How Wanting It Too Much Manufactures the Ending You Dread</summary>
+</entry>
+<entry>
+<title>Day in Emergency Department</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Day_in_Emergency_Department.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Day_in_Emergency_Department.html</id>
+<published>2026-04-17T00:00:00+02:00</published>
+<updated>2026-04-17T00:00:00+02:00</updated>
+<summary>A week orbiting hospitals, and what the emergency department peels back about how casually we treat what we'd beg to keep.</summary>
+</entry>
+<entry>
+<title>Oh How We Fell</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Oh_How_We_Fell.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Oh_How_We_Fell.html</id>
+<published>2026-01-01T00:00:00+02:00</published>
+<updated>2026-01-01T00:00:00+02:00</updated>
+<summary>No update, no lesson, no redemption arc. Just thoughts spilling because keeping them contained started to cost more than letting them out.</summary>
+</entry>
+<entry>
+<title>Storm's Over, Scars Stay</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Storms_Over_Scars_Stay.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Storms_Over_Scars_Stay.html</id>
+<published>2025-06-14T00:00:00+02:00</published>
+<updated>2025-06-14T00:00:00+02:00</updated>
+<summary>After the storm passes, what stays.</summary>
+</entry>
+<entry>
+<title>I've had enough</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Ive_had_enough.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Ive_had_enough.html</id>
+<published>2025-04-19T00:00:00+02:00</published>
+<updated>2025-04-19T00:00:00+02:00</updated>
+<summary>Enough of burnout, of failure, of the mind that never shuts up.</summary>
+</entry>
+<entry>
+<title>WHYs &amp; WHAT IFs</title>
+<link href="https://3omdaughh.github.io/BlogChapters/WHYs__WHAT_IFs.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/WHYs__WHAT_IFs.html</id>
+<published>2025-03-29T00:00:00+02:00</published>
+<updated>2025-03-29T00:00:00+02:00</updated>
+<summary>The questions that loop at night.</summary>
+</entry>
+<entry>
+<title>Not seem like before</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Not_seem_like_before.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Not_seem_like_before.html</id>
+<published>2025-03-20T00:00:00+02:00</published>
+<updated>2025-03-20T00:00:00+02:00</updated>
+<summary>Things changed, quietly.</summary>
+</entry>
+<entry>
+<title>Am I enough.! Am I?</title>
+<link href="https://3omdaughh.github.io/BlogChapters/Am_I_enough!_Am_I%3F.html"/>
+<id>https://3omdaughh.github.io/BlogChapters/Am_I_enough!_Am_I%3F.html</id>
+<published>2024-01-28T00:00:00+02:00</published>
+<updated>2024-01-28T00:00:00+02:00</updated>
+<summary>The question that's been stuck since childhood: always playing catch-up, always the underdog.</summary>
+</entry>
+<entry>
+<title>Blog-Announcement!</title>
+<link href="https://3omdaughh.github.io/Blog-Announcement.html"/>
+<id>https://3omdaughh.github.io/Blog-Announcement.html</id>
+<published>2024-01-07T04:41:50+02:00</published>
+<updated>2024-01-07T04:41:50+02:00</updated>
+<summary>Hello-World! Pure HTML/CSS, under 10kb, a C program that writes the posts. How this site got built.</summary>
+</entry>
+</feed>
