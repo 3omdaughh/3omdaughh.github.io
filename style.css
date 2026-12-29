@@ -147,23 +147,26 @@ td:last-child { text-align: right; color: var(--faint); font-size: 0.8rem; white
 td:last-child i { font-style: normal; }
 
 /* ---------- layout ---------- */
+/* Sidebar sits at the left edge: its rule lands at ~18% of the window, the
+   content runs from ~22% to ~93%. Clamps keep small and huge windows sane. */
 .layout {
 	display: grid;
-	grid-template-columns: 190px minmax(0, 1fr);
-	gap: 0 56px;
+	grid-template-columns: clamp(170px, 16.4vw, 320px) minmax(0, 1fr);
+	gap: 0 clamp(32px, 4.2vw, 82px);
 	align-content: start;
-	max-width: 1040px;
-	margin: 0 auto;
 	min-height: 100vh;
-	padding: 56px 28px 40px;
+	padding: 32px 6.5vw 40px clamp(20px, 1.65vw, 32px);
 }
 
-main { max-width: 700px; min-width: 0; }
+main { max-width: 1400px; min-width: 0; }
+
+/* main is wide, but prose keeps a readable line length */
+article, .key, main > p, section > :is(p, ul, ol, blockquote) { max-width: 820px; }
 
 /* ---------- sidebar ---------- */
 .side { border-right: 1px solid var(--border); padding-right: 28px; }
 
-.side-inner { position: sticky; top: 56px; }
+.side-inner { position: sticky; top: 32px; }
 
 .brand {
 	font-weight: 700;
@@ -187,11 +190,15 @@ main { max-width: 700px; min-width: 0; }
 .side nav a.active::before { content: "> "; color: var(--accent); }
 
 .side-foot {
-	margin-top: 40px;
+	margin-top: 22px;
 	font-size: 0.78rem;
 	color: var(--faint);
 	line-height: 2;
 }
+/* the "--" above and below the links, same as the one under the brand */
+.side-foot::before, .side-foot::after { content: "--"; display: block; font-size: 15px; line-height: 1.75; }
+.side-foot::before { margin-bottom: 18px; }
+.side-foot::after { margin-top: 18px; }
 .side-foot a { color: var(--dim) !important; }
 .side-foot a:hover { color: var(--fg) !important; }
 
@@ -235,7 +242,7 @@ section:last-of-type { border-bottom: none; }
 .cols {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 40px;
+	gap: 40px clamp(40px, 4.5vw, 86px);
 }
 
 .list { list-style: none; margin: 0; padding: 0; }
